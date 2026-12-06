@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1320"/>
+      <stop offset="100%" stop-color="#15263d"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <rect x="28" y="28" width="456" height="456" rx="86" fill="none" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="6"/>
+  <!-- 立體拆解三層等距手機結構圖示 -->
+  <g transform="translate(256, 330)">
+    <polygon points="0,-58 148,14 0,86 -148,14" fill="#1e293b" stroke="#94a3b8" stroke-width="6"/>
+  </g>
+  <g transform="translate(256, 256)">
+    <polygon points="0,-58 148,14 0,86 -148,14" fill="#0f3328" stroke="url(#amber)" stroke-width="6"/>
+    <polygon points="0,-24 58,4 0,32 -58,4" fill="#f0983e"/>
+  </g>
+  <g transform="translate(256, 176)">
+    <polygon points="0,-58 148,14 0,86 -148,14" fill="url(#cyan)" fill-opacity="0.88" stroke="#e0f2fe" stroke-width="6"/>
+    <line x1="-28" y1="-16" x2="12" y2="4" stroke="#0b1320" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <!-- 爆炸對位虛線 -->
+  <line x1="108" y1="190" x2="108" y2="344" stroke="#38bdf8" stroke-width="4" stroke-dasharray="10 8"/>
+  <line x1="404" y1="190" x2="404" y2="344" stroke="#38bdf8" stroke-width="4" stroke-dasharray="10 8"/>
+</svg>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="以智慧型手機七層結構與無塵室立體拆解模型為場景的 3D 互動工程模擬系統，整合 Three.js、Tone.js 與 GSAP，支援跨裝置觸控旋轉縮放與 PWA 離線安裝。" />
+  <meta name="theme-color" content="#0b1017" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="手機拆解實驗室" />
+
+  <title>智慧型手機結構立體拆解實驗室 | 3D 互動工程模擬系統</title>
+
+  <!-- PWA Manifest 與多平台圖示 -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+
+  <!-- 字體與樣式 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+
+  <!-- 載入 Tone.js 與 GSAP -->
+  <script src="https://cdn.jsdelivr.net/npm/tone@14.7.77/build/Tone.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+
+  <!-- Three.js ES Module Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 3D 畫布容器 -->
+  <div id="canvas-container" aria-label="3D 手機結構立體拆解互動場景"></div>
+
+  <!-- 3D 空間人物對話與物件浮動標籤層 -->
+  <div id="world-labels" aria-live="polite"></div>
+
+  <!-- 頂部狀態與導覽列 -->
+  <header class="top-bar">
+    <div class="brand-block">
+      <span class="status-dot" id="lab-status-dot"></span>
+      <div class="brand-text">
+        <h1 class="app-title">精密光電研發中心 · 手機結構立體拆解實驗室</h1>
+        <p class="app-subtitle">桌面拖曳旋轉、滾輪縮放 ｜ 手機單指旋轉、雙指縮放 ｜ 點擊零件、人物或設備互動</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" id="btn-install-pwa" class="hud-btn accent-btn" hidden title="將本系統安裝至桌面或手機主畫面">
+        安裝 App
+      </button>
+      <button type="button" id="btn-toggle-left" class="hud-btn" aria-expanded="true">
+        結構與人物
+      </button>
+      <button type="button" id="btn-toggle-right" class="hud-btn" aria-expanded="true">
+        儀表板
+      </button>
+      <button type="button" id="btn-audio-toggle" class="hud-btn" aria-pressed="false" title="開啟或關閉 Tone.js 合成音效">
+        <span class="audio-indicator" id="audio-indicator"></span>
+        <span id="audio-label">啟動音效</span>
+      </button>
+      <button type="button" id="btn-panorama" class="hud-btn primary-btn" title="平滑運鏡回到實驗室全景視角">
+        回到全景
+      </button>
+    </div>
+  </header>
+
+  <!-- 左側面板：手機 7 層結構導覽 + 場景人物與運轉設備互動 -->
+  <aside id="left-panel" class="side-panel left-panel" aria-label="手機結構層與場景互動選單">
+    <div class="panel-section">
+      <div class="section-header">
+        <h2>手機立體結構層級</h2>
+        <span class="badge" id="explode-percent-badge">拆解 35%</span>
+      </div>
+      <ul id="layer-list" class="item-list" role="listbox" aria-label="手機結構層清單">
+        <!-- 由 main.js 動態渲染 7 大結構層 -->
+      </ul>
+    </div>
+
+    <div class="panel-section">
+      <div class="section-header">
+        <h2>場景人物與運轉設備</h2>
+        <span class="badge subtle">點擊直接互動</span>
+      </div>
+      <div class="entity-grid" id="entity-buttons">
+        <button type="button" class="entity-chip" data-entity="eng-lead">
+          <span class="chip-role">首席工程師</span>
+          <strong>林博士（拆解解說）</strong>
+        </button>
+        <button type="button" class="entity-chip" data-entity="eng-optics">
+          <span class="chip-role">光學檢測員</span>
+          <strong>陳工程師（鏡頭/晶片）</strong>
+        </button>
+        <button type="button" class="entity-chip" data-entity="eng-tech">
+          <span class="chip-role">自動化技師</span>
+          <strong>張技師（機械手臂）</strong>
+        </button>
+        <button type="button" class="entity-chip" data-entity="agv-bot">
+          <span class="chip-role">智慧無人車</span>
+          <strong>AGV 晶圓搬運車</strong>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 右側面板：精密工程遙測儀表板與組件規格顯示器 -->
+  <aside id="right-panel" class="side-panel right-panel" aria-label="硬體規格與遙測儀表板">
+    <div class="panel-section">
+      <div class="section-header">
+        <h2>選取目標詳細規格</h2>
+        <span class="badge" id="selected-category-badge">全機總覽</span>
+      </div>
+      <div class="inspector-box">
+        <h3 id="inspector-title">旗艦鈦金屬智慧型手機（立體拆解模型）</h3>
+        <p id="inspector-desc">
+          包含七層精密微縮幾何結構：超瓷晶 OLED 螢幕、紫銅均溫散熱板、雙層 3nm 邏輯主機板、潛望式三鏡頭模組、矽碳負極電池與線性震動馬達、MagSafe 無線充電線圈及航太鈦金屬機身。
+        </p>
+        <dl class="spec-grid" id="inspector-specs">
+          <div><dt>機身尺寸</dt><dd>159.9 × 76.7 × 8.25 mm</dd></div>
+          <div><dt>核心製程</dt><dd>3nm 八核心 SoC</dd></div>
+          <div><dt>結構層數</dt><dd>7 層獨立幾何總成</dd></div>
+          <div><dt>防塵防水</dt><dd>IP68 氣密結構</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="section-header">
+        <h2>即時硬體遙測顯示器</h2>
+        <span class="badge live-badge">LIVE</span>
+      </div>
+
+      <div class="telemetry-meters">
+        <div class="meter-card">
+          <div class="meter-head">
+            <span>SoC 核心溫度</span>
+            <strong id="val-soc-temp">38.4 °C</strong>
+          </div>
+          <div class="meter-bar"><div id="bar-soc-temp" class="meter-fill cyan" style="width: 42%"></div></div>
+        </div>
+
+        <div class="meter-card">
+          <div class="meter-head">
+            <span>電池輸出功率</span>
+            <strong id="val-bat-power">6.85 W</strong>
+          </div>
+          <div class="meter-bar"><div id="bar-bat-power" class="meter-fill amber" style="width: 34%"></div></div>
+        </div>
+
+        <div class="meter-card">
+          <div class="meter-head">
+            <span>無塵室機械運轉負載</span>
+            <strong id="val-arm-rpm">78 %</strong>
+          </div>
+          <div class="meter-bar"><div id="bar-arm-rpm" class="meter-fill emerald" style="width: 78%"></div></div>
+        </div>
+      </div>
+
+      <!-- 2D 即時示波器顯示器 -->
+      <div class="oscilloscope-wrap">
+        <div class="osc-header">
+          <span>RF 射頻 / 震動馬達即時波形儀</span>
+          <span id="osc-freq-readout">165 Hz · 0.92 Vpp</span>
+        </div>
+        <canvas id="hud-oscilloscope" width="300" height="60"></canvas>
+      </div>
+
+      <!-- 設備與手機螢幕互動控制 -->
+      <div class="sub-controls">
+        <button type="button" id="btn-phone-screen" class="hud-btn small-btn">切換手機螢幕畫面</button>
+        <button type="button" id="btn-haptic-test" class="hud-btn small-btn">測試線性震動馬達</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 底部中央控制艙：立體拆解滑桿與場景動態模式 -->
+  <section class="bottom-dock" aria-label="拆解與場景控制面板">
+    <div class="slider-group">
+      <label for="explode-slider" class="slider-label">
+        <span>立體拆解間距</span>
+        <strong id="slider-value-text">35%</strong>
+      </label>
+      <input type="range" id="explode-slider" min="0" max="100" value="35" step="1" />
+    </div>
+
+    <div class="dock-buttons">
+      <button type="button" id="btn-explode-toggle" class="hud-btn accent-btn">
+        全爆炸拆解
+      </button>
+      <button type="button" id="btn-assemble" class="hud-btn">
+        完整閉合組裝
+      </button>
+      <button type="button" id="btn-laser-scan" class="hud-btn" aria-pressed="true">
+        雷射斷層掃描：開
+      </button>
+      <button type="button" id="btn-auto-rotate" class="hud-btn" aria-pressed="false">
+        平台旋轉：關
+      </button>
+      <button type="button" id="btn-panorama-dock" class="hud-btn primary-btn">
+        回到全景
+      </button>
+    </div>
+  </section>
+
+  <!-- 載入進度遮罩 -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="loading-card">
+      <div class="loading-spinner"></div>
+      <h2>正在建構 3D 手機立體拆解實驗室</h2>
+      <p id="loading-status">初始化精密幾何結構、光學材質與實驗室儀表板...</p>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

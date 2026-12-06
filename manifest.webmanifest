@@ -1,0 +1,39 @@
+{
+  "name": "智慧型手機結構立體拆解實驗室 | 3D 互動工程模擬系統",
+  "short_name": "手機拆解實驗室",
+  "description": "基於 Three.js、Tone.js 與 GSAP 建構的智慧型手機七層結構 3D 立體拆解實驗室，支援跨裝置觸控旋轉縮放、人物設備互動與即時硬體遙測儀表板。",
+  "lang": "zh-Hant",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1017",
+  "theme_color": "#0b1017",
+  "categories": ["education", "utilities", "productivity"],
+  "icons": [
+    {
+      "src": "./icons/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
